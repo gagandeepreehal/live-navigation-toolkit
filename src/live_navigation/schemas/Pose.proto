@@ -1,0 +1,138 @@
+// schemas/proto/autonome/Pose.proto
+
+syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+package autonome;
+
+// Pose message containing detailed GNSS data.
+// This message structure is designed to align with Trimble's General Serial Output Format (GSOF).
+message Pose {
+    // Fields for TimeSync
+    int64 rec_frame_id = 1;  // The frame ID used to match with other sensors
+
+    google.protobuf.Timestamp rec_timestamp = 2;  // The timestamp of when the data is published
+
+    // System clock timestamp indicating when the data was captured.
+    google.protobuf.Timestamp timestamp = 3;
+
+    // Current time UTC.
+    google.protobuf.Timestamp time_utc = 4;  // Current UTC time
+
+    // Frame ID for identifying messages.
+    uint64 frame_id = 5;
+
+    // Position Type Information
+    message PositionTypeInfo {
+        uint32 rtk_condition = 1;    // RTK condition status (Values 0-6)
+        float correction_age_s = 2;  // The time since the last differential measurement update in seconds.
+
+        uint32 position_fix_type = 3;  // Position type
+    }
+    PositionTypeInfo position_type_info = 6;
+
+    // Geographic position - (latitude, longitude) in degrees, height in meters - WGS 84 datum.
+    message LatLonHt {
+        double latitude_deg = 1;   // Latitude from WGS-84 datum in degrees
+        double longitude_deg = 2;  //Longitude from WGS - 84 datum in degrees
+        double height_m = 3;       // Height from WGS-84 datum
+    }
+    LatLonHt lat_lon_ht = 7;  // Geographic position of the GNSS receiver
+
+    enum SpatialReferenceSystem {
+        SRS_UNKNOWN = 0;         // Unspecified spatial reference system
+        SRS_WEB_MERCATOR = 1;    // Web Mercator spatial reference system
+        SRS_WORLD_MERCATOR = 2;  // World Mercator spatial reference system
+    }
+    // East-North-Up (ENU) position in specific spacial reference system.
+    message ENU {
+        double east_m = 1;                           // East component in meters
+        double north_m = 2;                          // North component in meters
+        double up_m = 3;                             // Up component in meters
+        SpatialReferenceSystem ref_system_type = 4;  // Spatial reference system
+    }
+    ENU enu = 8;
+
+    // Earth-Centered, Earth-Fixed (ECEF) position,outputs the position of the antenna phase center (if taken from the GNSS receiver).
+    // For INS operation it does not output the position of the reference location (if taken from the GNSS receiver).
+    // Will be converted from LLH to ECEF if MANUAL_ECEF option is set to 1.
+    // message ECEFPosition {
+    //   double x_m = 1;  // WGS-84 ECEF X-axis coordinate
+    //   double y_m = 2;  // WGS-84 ECEF Y-axis coordinate
+    //   double z_m = 3;  // WGS-84 ECEF Z-axis coordinate
+    // }
+    // ECEFPosition ecef_position = 10;
+
+    // Local latitude, longitude, and height relative to a local datum.
+    message LocalLatLonHt {
+        string local_datum_id = 1;  // ASCII string that identifies the coordinate datum
+        double latitude_deg = 2;    // Latitude of the local datum in degrees
+        double longitude_deg = 3;   // Longitude of the local datum in degrees
+        double height_m = 4;        // Height of the local datum in meters
+    }
+    LocalLatLonHt local_lat_lon_ht = 9;
+
+    // Local East-North-Up (ENU) information.
+    // A site coordinate system such as a map projection or a site calibration must be loaded into the receiver for the message to output valid data.
+    message LocalENU {
+        double local_east_m = 1;          // East component in meters
+        double local_north_m = 2;         // North component in meters
+        double local_datum_height_m = 3;  // Up component in meters
+    }
+    LocalENU local_enu = 10;
+
+    // Velocity data indicating movement speed along different axes.
+    message Velocity {
+        double east_mps = 1;   // Velocity along the East axis in m/s
+        double north_mps = 2;  // Velocity along the North axis in m/s
+        double up_mps = 3;     // Velocity along the Up axis in m/s
+    }
+    Velocity velocity = 11;
+
+    // Orientation data representing the receiver's attitude.
+    message Orientation {
+        double roll_rad = 1;   // Roll angle around X-axis in radians
+        double pitch_rad = 2;  // Pitch angle around Y-axis in radians
+        double yaw_rad = 3;    // Yaw angle around Z-axis in radians
+    }
+    Orientation orientation = 12;
+
+    // Orientation error data providing variance information for orientation angles.
+    message OrientationError {
+        double pitch_variance_rad2 = 1;  // Variance of pitch angle in radians^2
+        double yaw_variance_rad2 = 2;    // Variance of yaw angle in radians^2
+        double roll_variance_rad2 = 3;   // Variance of roll angle in radians^2
+    }
+    OrientationError orientation_error = 13;
+
+    // Position error data including various precision metrics.
+    message PositionError {
+        double position_rms = 1;   // Root Mean Square (RMS) position error value
+        double east_sigma_m = 2;   // Easting error standard deviation (sigma) in meters
+        double north_sigma_m = 3;  // Northing error standard deviation (sigma) in meters
+        double up_sigma_m = 4;     // Vertical error standard deviation (sigma) in meters
+        double covariance_en = 5;  // Covariance between East and North errors (dimensionless)
+        float pdop = 6;            // Position Dilution of Precision (PDOP)
+        float hdop = 7;            // Horizontal Dilution of Precision (HDOP)
+        float vdop = 8;            // Vertical Dilution of Precision (VDOP)
+    }
+    PositionError position_error = 14;
+
+    // Vehicle reference point for the GNSS receiver.
+    enum VehicleReferencePoint {
+        REF_UNKNOWN = 0;           // Unspecified vehicle reference
+        REF_ANTENNA_FRONT = 1;     // Front Antenna reference
+        REF_ANTENNA_REAR = 2;      // Rear Antenna reference
+        REF_IMU = 3;               // IMU reference
+        REF_WHEEL_AXLE_FRONT = 4;  // Front wheel axle reference
+        REF_WHEEL_AXLE_REAR = 5;   // Rear wheel axle reference
+        REF_CAMERA_FRONT = 6;      // Front camera reference
+        REF_CAMERA_REAR = 7;       // Rear camera reference
+        REF_LIDAR = 8;             // Lidar reference
+    }
+    VehicleReferencePoint vehicle_ref_pt = 15;
+
+    bool is_valid = 16;  // Flag indicating if the GNSS data is valid
+
+    bool re_init = 17;  // Flag to indicate if connection is reinitialized
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live navigation toolkit</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/vendor/leaflet.js"></script>
+<script defer src="/static/vendor/leaflet-rotate.js"></script>
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><div><span class="eyebrow">ROUTE & POSITION LAB</span><h1>Live navigation</h1></div><span id="source">Local session</span></header>
+<main>
+<aside>
+<section><h2>Explore a route</h2><p>Load a synthetic route, then replay positions to follow the turns.</p>
+<button id="demo">Load demo</button><button id="replay" disabled>Play replay</button>
+<p class="hint">The demo works offline. Its coordinates are synthetic and do not describe a drivable route.</p></section>
+<section><h2>Plan with OSRM</h2><p>Click the map to add stops. Your latest position is the origin when available.</p>
+<div class="buttons"><button id="plan" class="secondary">Create route</button><button id="reset-stops" class="secondary">Reset stops</button></div>
+<p id="stops" class="hint">0 stops selected</p>
+<label><input type="checkbox" id="tiles"> Show OpenStreetMap tiles</label>
+<p class="hint">Tiles and OSRM routing use the network. The server’s OSRM URL is configurable.</p></section>
+<section><h2>Display</h2><div class="buttons"><button id="follow" class="secondary" aria-pressed="false">Follow: OFF</button><button id="heading-up" class="secondary" aria-pressed="false">Heading up</button><button id="fit" class="secondary">Fit route</button><button id="clear" class="secondary">Clear route</button></div></section>
+<div id="notice" role="status" aria-live="polite">Ready. Load the demo or send a position.</div>
+</aside>
+<div class="map-panel"><div id="map" aria-label="Navigation map"></div><div class="map-label"><span class="compass" aria-label="Map north">N <span id="compass-needle" aria-hidden="true">↑</span></span><span id="map-mode">Offline canvas · no street tiles</span></div></div>
+</main>
+<footer><div><span>Navigation</span><strong id="status">Idle</strong></div><div><span>Next turn</span><strong id="turn">—</strong></div><div><span>Remaining</span><strong id="remaining">—</strong></div><div><span>Heading</span><strong id="heading">—</strong></div><div><span>Position</span><strong id="position">Waiting for input</strong></div></footer>
+</body></html>
